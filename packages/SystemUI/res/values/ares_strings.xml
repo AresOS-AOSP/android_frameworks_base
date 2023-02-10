@@ -16,4 +16,7 @@
     <!-- Essential Notifications -->
     <string name="essential_notifications_title">Essentials</string>
     <string name="essential_notifications_summary">Important messages and alerts</string>
+
+    <!-- Screenshot notification -->
+    <string name="screenshot_saved_notification_text">Tap to view</string>
 </resources>
