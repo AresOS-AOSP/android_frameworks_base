@@ -835,6 +835,8 @@ public class WindowManagerService extends IWindowManager.Stub
     final TrustedPresentationListenerController mTrustedPresentationListenerController =
             new TrustedPresentationListenerController();
 
+    private volatile boolean mShouldHideScreenCapture;
+
     @VisibleForTesting
     final class SettingsObserver extends ContentObserver {
         private final Uri mDisplayInversionEnabledUri =
@@ -851,6 +853,8 @@ public class WindowManagerService extends IWindowManager.Stub
                 Settings.Secure.getUriFor(Settings.Secure.DISABLE_SECURE_WINDOWS);
         private final Uri mWindowIgnoreSecureUri =
                 Settings.Global.getUriFor(Settings.Global.WINDOW_IGNORE_SECURE);
+        private final Uri mHideScreenCaptureUri =
+                Settings.Global.getUriFor(Settings.Global.HIDE_SCREEN_CAPTURE_STATUS);
         private final Uri mMagnifyImeEnabledUri = Settings.Secure.getUriFor(
                 Settings.Secure.ACCESSIBILITY_MAGNIFICATION_MAGNIFY_NAV_AND_IME);
         private final Uri mPolicyControlUri =
@@ -886,6 +890,8 @@ public class WindowManagerService extends IWindowManager.Stub
             resolver.registerContentObserver(mDisableSecureWindowsUri, false, this,
                     UserHandle.USER_ALL);
             resolver.registerContentObserver(mWindowIgnoreSecureUri, false, this,
+                    UserHandle.USER_ALL);
+            resolver.registerContentObserver(mHideScreenCaptureUri, false, this,
                     UserHandle.USER_ALL);
             resolver.registerContentObserver(mMagnifyImeEnabledUri, false, this,
                     UserHandle.USER_ALL);
@@ -945,6 +951,11 @@ public class WindowManagerService extends IWindowManager.Stub
                 return;
             }
 
+            if (mHideScreenCaptureUri.equals(uri)) {
+                updateHideScreenCapture();
+                return;
+            }
+
             if (mDisableSecureWindowsUri.equals(uri) || mWindowIgnoreSecureUri.equals(uri)) {
                 updateDisableSecureWindows();
                 return;
@@ -978,6 +989,7 @@ public class WindowManagerService extends IWindowManager.Stub
         void loadSettings() {
             updateMaximumObscuringOpacityForTouch();
             updateDisableSecureWindows();
+            updateHideScreenCapture();
             updateMagnifyIme();
         }
 
@@ -1087,6 +1099,19 @@ public class WindowManagerService extends IWindowManager.Stub
             synchronized (mGlobalLock) {
                 mDisableSecureWindows = disableSecureWindows;
                 mIgnoreSecureWindows = ignoreSecureWindows;
+                mRoot.refreshSecureSurfaceState();
+            }
+        }
+
+        void updateHideScreenCapture() {
+            final boolean hideScreenCapture = Settings.Global.getInt(
+                    mContext.getContentResolver(),
+                    Settings.Global.HIDE_SCREEN_CAPTURE_STATUS, 0) != 0;
+            if (mShouldHideScreenCapture == hideScreenCapture) {
+                return;
+            }
+            synchronized (mGlobalLock) {
+                mShouldHideScreenCapture = hideScreenCapture;
                 mRoot.refreshSecureSurfaceState();
             }
         }
@@ -11226,6 +11251,9 @@ public class WindowManagerService extends IWindowManager.Stub
             throw new SecurityException("Requires STATUS_BAR_SERVICE permission");
         }
         synchronized (mGlobalLock) {
+            if (mShouldHideScreenCapture) {
+                return new ArrayList<>();
+            }
             final DisplayContent displayContent = mRoot.getDisplayContent(displayId);
             if (displayContent == null) {
                 return new ArrayList<>();
@@ -11509,6 +11537,9 @@ public class WindowManagerService extends IWindowManager.Stub
     @Override
     public boolean registerScreenRecordingCallback(IScreenRecordingCallback callback) {
         registerScreenRecordingCallback_enforcePermission();
+        if (mShouldHideScreenCapture) {
+            return false;
+        }
         return mScreenRecordingCallbackController.register(callback);
     }
 
@@ -11520,6 +11551,9 @@ public class WindowManagerService extends IWindowManager.Stub
     }
 
     void onProcessActivityVisibilityChanged(int uid, boolean visible) {
+        if (mShouldHideScreenCapture) {
+            return;
+        }
         mScreenRecordingCallbackController.onProcessActivityVisibilityChanged(uid, visible);
     }
 
@@ -11535,7 +11569,7 @@ public class WindowManagerService extends IWindowManager.Stub
     }
 
     boolean getDisableSecureWindows() {
-        return mIgnoreSecureWindows || mDisableSecureWindows;
+        return mShouldHideScreenCapture || mIgnoreSecureWindows || mDisableSecureWindows;
     }
 
     /**

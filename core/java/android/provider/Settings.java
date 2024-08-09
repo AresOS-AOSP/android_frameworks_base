@@ -22079,6 +22079,14 @@ public final class Settings {
         public static final String WINDOW_IGNORE_SECURE = "window_ignore_secure";
 
         /**
+         * Control whether screenshot and screen recording status is hidden from apps.
+         * Also enables capturing secure window content when set to 1.
+         * @hide
+         */
+        @Readable
+        public static final String HIDE_SCREEN_CAPTURE_STATUS = "hide_screen_capture_status";
+
+        /**
          * Setting indicating whether Low Power Standby is enabled, if supported.
          *
          * Values are:
