@@ -168,6 +168,7 @@ import com.android.server.ServiceThread;
 import com.android.server.am.ActivityManagerServiceDumpProcessesProto;
 import com.android.server.am.EventLogTags;
 import com.android.server.am.Flags;
+import com.android.server.am.ProcessFreezerManager;
 import com.android.server.am.ProcessList;
 import com.android.server.am.UidRecord;
 import com.android.server.am.psc.Constants.OomAdjust;
@@ -2313,6 +2314,24 @@ public abstract class OomAdjuster {
             state.setSetRawAdj(state.getCurRawAdj());
         }
 
+        ProcessFreezerManager freezer = ProcessFreezerManager.getInstance();
+        if (freezer != null && freezer.useFreezerManager()) {
+            // unfreeze process if user press home key before the first frame appeared
+            if ((state.getSetAdj() >= FOREGROUND_APP_ADJ &&
+                        state.getSetAdj() <= VISIBLE_APP_ADJ) &&
+                        state.getCurAdj() > VISIBLE_APP_ADJ) {
+                freezer.startUnfreeze(state.processName,
+                        ProcessFreezerManager.INTERRUPT_LAUNCH_UNFREEZE);
+            }
+            // check whether process/service that launching app depend on is in the freeze list
+            if (state.getSetAdj() >= state.getCurAdj() &&
+                        state.getCurAdj() <= VISIBLE_APP_ADJ) {
+                if (freezer.checkNeedFreezeProcessLocked(state)) {
+                    freezer.startUnfreezeService(state,
+                            ProcessFreezerManager.DEPEND_LAUNCH_UNFREEZE);
+                }
+            }
+        }
         if (state.getCurAdj() != state.getSetAdj()) {
             mCallback.onOomAdjustChanged(state.getSetAdj(), state.getCurAdj(), state);
             if (isBatchingOomAdj && mOomConstants.mEnableBatchingOomAdj) {
