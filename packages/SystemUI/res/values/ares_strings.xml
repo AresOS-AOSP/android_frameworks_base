@@ -6,4 +6,7 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Internet -->
     <string name="status_bar_settings_network_speed">Internet speed</string>
+
+    <!-- Disable stacked mobile icons -->
+    <string name="disable_stacked_mobile_icons_title">Disable combined data icon</string>
 </resources>
