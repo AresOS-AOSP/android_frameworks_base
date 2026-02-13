@@ -99,11 +99,12 @@ constructor(
     }
 
     override fun handleClick(expandable: Expandable?) {
-        lifecycle.coroutineScope.launch { userActionInteractor.handleClick(expandable) }
+        lifecycle.coroutineScope.launch { userActionInteractor.handleSecondaryClick(expandable) }
     }
 
     override fun handleSecondaryClick(expandable: Expandable?) {
-        lifecycle.coroutineScope.launch { userActionInteractor.handleSecondaryClick(expandable) }
+        // Disabled
+        handleClick(expandable)
     }
 
     override fun getLongClickIntent(): Intent = userActionInteractor.longClickIntent
@@ -127,8 +128,7 @@ constructor(
             secondaryLabel = tileState.secondaryLabel
             contentDescription = tileState.contentDescription
             expandedAccessibilityClassName = tileState.expandedAccessibilityClassName
-            handlesSecondaryClick =
-                tileState.supportedActions.contains(QSTileState.UserAction.TOGGLE_CLICK)
+            handlesSecondaryClick = false
             handlesLongClick =
                 tileState.supportedActions.contains(QSTileState.UserAction.LONG_CLICK)
         }
