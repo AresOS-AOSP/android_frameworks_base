@@ -27,6 +27,7 @@ import android.annotation.IntDef
             BUCKET_SILENT,
             BUCKET_HIGHLIGHTS,
             BUCKET_DYNAMIC_BUNDLE,
+            BUCKET_ESSENTIAL,
         ],
 )
 annotation class PriorityBucket {
@@ -34,6 +35,7 @@ annotation class PriorityBucket {
         fun getAllInOrder(): IntArray =
             intArrayOf(
                 BUCKET_MEDIA_CONTROLS,
+                BUCKET_ESSENTIAL,
                 BUCKET_TOP_ONGOING,
                 BUCKET_HEADS_UP,
                 BUCKET_TOP_UNSEEN,
@@ -68,3 +70,4 @@ const val BUCKET_PROMO = 13
 const val BUCKET_SILENT = 6
 const val BUCKET_HIGHLIGHTS = 14
 const val BUCKET_DYNAMIC_BUNDLE = 15
+const val BUCKET_ESSENTIAL = 16
