@@ -42,6 +42,7 @@ import com.android.systemui.statusbar.StatusBarIconView;
 import com.android.systemui.statusbar.StatusIconDisplayable;
 import com.android.systemui.statusbar.connectivity.ui.MobileContextProvider;
 import com.android.systemui.statusbar.phone.StatusBarIconHolder;
+import com.android.systemui.statusbar.phone.StatusBarIconControllerImplEx;
 import com.android.systemui.statusbar.phone.StatusBarLocation;
 import com.android.systemui.statusbar.pipeline.StatusBarPipelineFlags;
 import com.android.systemui.statusbar.pipeline.icons.shared.BindableIconsRegistry;
@@ -159,6 +160,7 @@ public class StatusBarIconControllerTest extends LeakCheckedTest {
                     contextProvider,
                     kairosNetwork,
                     appScope,
+                    mock(StatusBarIconControllerImplEx.class),
                     darkIconDispatcher);
         }
 
@@ -193,7 +195,8 @@ public class StatusBarIconControllerTest extends LeakCheckedTest {
                     () -> adapterKairos,
                     contextProvider,
                     kairosNetwork,
-                    appScope);
+                    appScope,
+                    mock(StatusBarIconControllerImplEx.class));
         }
 
         @Override
