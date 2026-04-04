@@ -16,6 +16,7 @@
 
 package com.android.systemui.qs.panels.ui.compose.infinitegrid
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -110,7 +111,7 @@ constructor(
             rowSpacing = qsTileRowSpacing(columns, classicStyle),
             spans = spans,
             keys = { sizedTiles[it].tile.spec },
-            modifier = modifier,
+            modifier = modifier.animateContentSize(),
         ) { spanIndex, column, isFirstInColumn, isLastInColumn ->
             val it = sizedTiles[spanIndex]
 
