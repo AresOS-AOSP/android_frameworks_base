@@ -17,6 +17,7 @@
 package com.android.systemui.haptics.msdl
 
 import com.android.systemui.bouncer.ui.helper.BouncerHapticPlayer
+import com.android.systemui.concurrency.fakeExecutor
 import com.android.systemui.kosmos.Kosmos
 import com.google.android.msdl.domain.MSDLPlayer
 import dagger.Lazy
@@ -24,5 +25,5 @@ import dagger.Lazy
 val Kosmos.bouncerHapticPlayer: BouncerHapticPlayer by
     Kosmos.Fixture {
         val lazyPlayer = Lazy<MSDLPlayer> { fakeMSDLPlayer }
-        BouncerHapticPlayer(lazyPlayer)
+        BouncerHapticPlayer(lazyPlayer, fakeExecutor)
     }
