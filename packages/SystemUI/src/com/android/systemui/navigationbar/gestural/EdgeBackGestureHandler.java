@@ -809,11 +809,14 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
                 displayWindowManager = mDefaultWindowManager;
             }
         }
-        return mDisplayBackGestureHandlerFactory.create(windowContext, displayWindowManager,
+        DisplayBackGestureHandler handler = mDisplayBackGestureHandlerFactory.create(
+                windowContext, displayWindowManager,
                 mBackCallback, (ev) -> {
                     onInputEvent(ev);
                     return Unit.INSTANCE;
                 });
+        handler.setInsets(mLeftInset, mRightInset);
+        return handler;
     }
 
     private void removeAndDisposeDisplayResource(int displayId) {
@@ -1492,6 +1495,9 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
     public void setInsets(int leftInset, int rightInset) {
         mLeftInset = leftInset;
         mRightInset = rightInset;
+        for (DisplayBackGestureHandler handler : mDisplayBackGestureHandlers.values()) {
+            handler.setInsets(leftInset, rightInset);
+        }
     }
 
     private void disableNavBarVirtualKeyHapticFeedback() {

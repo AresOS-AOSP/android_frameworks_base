@@ -37,6 +37,7 @@ import com.android.systemui.statusbar.policy.ConfigurationController
 import com.android.systemui.testKosmos
 import com.android.systemui.util.time.FakeSystemClock
 import com.google.common.truth.Truth.assertThat
+import java.util.concurrent.Executor
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,6 +82,7 @@ class BackPanelControllerTest : SysuiTestCase() {
                 windowManager,
                 ViewConfiguration.get(context),
                 Handler.createAsync(testableLooper.looper),
+                Executor { it.run() },
                 systemClock,
                 vibratorHelper,
                 configurationController,

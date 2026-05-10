@@ -48,6 +48,8 @@ interface DisplayBackGestureHandler {
 
     fun setIsLeftPanel(isLeft: Boolean)
 
+    fun setInsets(leftInset: Int, rightInset: Int)
+
     fun setLongSwipeEnabled(enabled: Boolean)
 
     fun setBackArrowVisibility(enabled: Boolean)
@@ -139,6 +141,9 @@ constructor(
     override fun onMotionEvent(ev: MotionEvent) = edgeBackPlugin.onMotionEvent(ev)
 
     override fun setIsLeftPanel(isLeft: Boolean) = edgeBackPlugin.setIsLeftPanel(isLeft)
+
+    override fun setInsets(leftInset: Int, rightInset: Int) =
+        edgeBackPlugin.setInsets(leftInset, rightInset)
 
     override fun setLongSwipeEnabled(enabled: Boolean) = edgeBackPlugin.setLongSwipeEnabled(enabled)
 
