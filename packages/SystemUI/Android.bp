@@ -576,7 +576,6 @@ android_library {
         "uilatencystats_flags_core_java_lib",
         "personalcontext_ace_visualizer",
         "vendor.lineage.powershare-V1-java",
-        "FadingEdgeLayoutLib",
         "commonutils",
     ],
     enable_ksp: true,
