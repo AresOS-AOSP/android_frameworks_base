@@ -51,6 +51,8 @@ import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.framework.compose.NavControllerWrapperImpl
 import com.android.settingslib.spa.framework.compose.animatedComposable
 import com.android.settingslib.spa.framework.compose.localNavController
+import com.android.settingslib.spa.framework.compose.predictivePopEnterTransition
+import com.android.settingslib.spa.framework.compose.predictivePopExitTransition
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.android.settingslib.spa.framework.util.PageLogger
 import com.android.settingslib.spa.framework.util.getDestination
@@ -136,6 +138,8 @@ private fun NavControllerWrapperImpl.NavContent(
         navController = navController,
         startDestination = NullPageProvider.name,
         modifier = Modifier.fillMaxSize(),
+        predictivePopEnterTransition = predictivePopEnterTransition,
+        predictivePopExitTransition = predictivePopExitTransition,
     ) {
         composable(NullPageProvider.name) {}
         for (spp in allProvider) {

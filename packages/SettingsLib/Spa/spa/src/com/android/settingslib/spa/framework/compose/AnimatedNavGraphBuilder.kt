@@ -16,9 +16,13 @@
 
 package com.android.settingslib.spa.framework.compose
 
+import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -101,3 +105,42 @@ private val fadeInEffect = tween<Float>(
     easing = LinearOutSlowInEasing,
 )
 private val offsetFunc: (offsetForFullSlide: Int) -> Int = { it.div(5) }
+
+private val predictiveSlideEffect = tween<IntOffset>(
+    durationMillis = FADE_IN_MILLIS,
+    easing = LinearEasing,
+)
+private val predictiveFadeEffect = tween<Float>(
+    durationMillis = FADE_IN_MILLIS,
+    easing = LinearEasing,
+)
+
+private fun predictiveSlideDirection(swipeEdge: Int): AnimatedContentTransitionScope.SlideDirection =
+    when (swipeEdge) {
+        BackEventCompat.EDGE_LEFT -> AnimatedContentTransitionScope.SlideDirection.Right
+        BackEventCompat.EDGE_RIGHT -> AnimatedContentTransitionScope.SlideDirection.Left
+        else -> AnimatedContentTransitionScope.SlideDirection.End
+    }
+
+internal val predictivePopEnterTransition:
+    AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition =
+    { swipeEdge ->
+        slideIntoContainer(
+            towards = predictiveSlideDirection(swipeEdge),
+            animationSpec = predictiveSlideEffect,
+            initialOffset = offsetFunc,
+        ) + fadeIn(
+            animationSpec = predictiveFadeEffect,
+            initialAlpha = 0.75f,
+        )
+    }
+
+internal val predictivePopExitTransition:
+    AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition =
+    { swipeEdge ->
+        slideOutOfContainer(
+            towards = predictiveSlideDirection(swipeEdge),
+            animationSpec = predictiveSlideEffect,
+            targetOffset = offsetFunc,
+        ) + fadeOut(animationSpec = predictiveFadeEffect)
+    }
