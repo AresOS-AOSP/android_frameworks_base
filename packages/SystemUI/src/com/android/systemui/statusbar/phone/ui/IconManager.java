@@ -19,7 +19,6 @@ package com.android.systemui.statusbar.phone.ui;
 import static com.android.systemui.statusbar.phone.StatusBarIconHolder.TYPE_BINDABLE;
 import static com.android.systemui.statusbar.phone.StatusBarIconHolder.TYPE_ICON;
 import static com.android.systemui.statusbar.phone.StatusBarIconHolder.TYPE_MOBILE_NEW;
-import static com.android.systemui.statusbar.phone.StatusBarIconHolder.TYPE_NETWORK_TRAFFIC;
 import static com.android.systemui.statusbar.phone.StatusBarIconHolder.TYPE_WIFI_NEW;
 
 import android.annotation.Nullable;
@@ -41,7 +40,6 @@ import com.android.systemui.demomode.DemoModeCommandReceiver;
 import com.android.systemui.kairos.KairosNetwork;
 import com.android.systemui.res.R;
 import com.android.systemui.statusbar.BaseStatusBarFrameLayout;
-import com.android.systemui.statusbar.NetworkTraffic;
 import com.android.systemui.statusbar.StatusBarIconView;
 import com.android.systemui.statusbar.StatusIconDisplayable;
 import com.android.systemui.statusbar.connectivity.ui.MobileContextProvider;
@@ -191,7 +189,6 @@ public class IconManager implements DemoModeCommandReceiver {
             case TYPE_ICON -> addIcon(index, slot, blocked, holder.getIcon());
             case TYPE_WIFI_NEW -> addNewWifiIcon(index, slot);
             case TYPE_MOBILE_NEW -> addNewMobileIcon(index, slot, holder.getTag());
-            case TYPE_NETWORK_TRAFFIC -> addNetworkTraffic(index, slot, blocked);
             case TYPE_BINDABLE ->
                 // Safe cast, since only BindableIconHolders can set this tag on themselves
                     addBindableIcon((BindableIconHolder) holder, index);
@@ -255,12 +252,6 @@ public class IconManager implements DemoModeCommandReceiver {
             mDemoStatusIcons.addModernMobileView(mobileContext, logger, subId);
         }
 
-        return view;
-    }
-
-    private NetworkTraffic addNetworkTraffic(int index, String slot, boolean blocked) {
-        NetworkTraffic view = NetworkTraffic.fromContext(mContext, slot, blocked);
-        mGroup.addView(view, index, onCreateLayoutParams(Shape.WRAP_CONTENT));
         return view;
     }
 
@@ -354,7 +345,6 @@ public class IconManager implements DemoModeCommandReceiver {
             case TYPE_MOBILE_NEW:
             case TYPE_WIFI_NEW:
             case TYPE_BINDABLE:
-            case TYPE_NETWORK_TRAFFIC:
                 // Nothing, the new icons update themselves
                 return;
             default:
@@ -424,13 +414,6 @@ public class IconManager implements DemoModeCommandReceiver {
         }
         if (holder.getIcon() != null) {
             view.setLayoutParams(onCreateLayoutParams(holder.getIcon().shape));
-        } else if (holder.getType() == TYPE_NETWORK_TRAFFIC && view instanceof NetworkTraffic) {
-            // Width is owned by NetworkTraffic itself; only follow icon height changes.
-            ViewGroup.LayoutParams lp = view.getLayoutParams();
-            if (lp != null && lp.height != mIconSize) {
-                lp.height = mIconSize;
-                view.setLayoutParams(lp);
-            }
         }
     }
 }
