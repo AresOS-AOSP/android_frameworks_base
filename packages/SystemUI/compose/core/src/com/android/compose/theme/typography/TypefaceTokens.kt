@@ -32,7 +32,9 @@ internal class TypefaceTokens(typefaceNames: TypefaceNames) {
     }
 
     private val brandFont = DeviceFontFamilyName(typefaceNames.brand)
+    private val brandMediumFont = DeviceFontFamilyName(typefaceNames.brandMedium)
     private val plainFont = DeviceFontFamilyName(typefaceNames.plain)
+    private val plainMediumFont = DeviceFontFamilyName(typefaceNames.plainMedium)
 
     // Google Sans Flex emphasized styles
     private val displayLargeEmphasizedFont =
@@ -59,12 +61,12 @@ internal class TypefaceTokens(typefaceNames: TypefaceNames) {
 
     val brand =
         FontFamily(
-            Font(brandFont, weight = WeightMedium),
+            Font(brandMediumFont, weight = WeightMedium),
             Font(brandFont, weight = WeightRegular),
         )
     val plain =
         FontFamily(
-            Font(plainFont, weight = WeightMedium),
+            Font(plainMediumFont, weight = WeightMedium),
             Font(plainFont, weight = WeightRegular),
         )
 
@@ -88,18 +90,24 @@ internal class TypefaceTokens(typefaceNames: TypefaceNames) {
 internal data class TypefaceNames
 private constructor(
     val brand: String,
+    val brandMedium: String,
     val plain: String,
+    val plainMedium: String,
 ) {
     private enum class Config(val configName: String, val default: String) {
         Brand("config_headlineFontFamily", "sans-serif"),
+        BrandMedium("config_headlineFontFamilyMedium", "sans-serif-medium"),
         Plain("config_bodyFontFamily", "sans-serif"),
+        PlainMedium("config_bodyFontFamilyMedium", "sans-serif-medium"),
     }
 
     companion object {
         fun get(context: Context): TypefaceNames {
             return TypefaceNames(
                 brand = getTypefaceName(context, Config.Brand),
+                brandMedium = getTypefaceName(context, Config.BrandMedium),
                 plain = getTypefaceName(context, Config.Plain),
+                plainMedium = getTypefaceName(context, Config.PlainMedium),
             )
         }
 
